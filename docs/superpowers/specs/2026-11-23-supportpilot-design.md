@@ -99,8 +99,10 @@ quality, latency and cost."
 - **Hardware:** Robert's laptop has an NVIDIA RTX 5070 Ti (16 GB VRAM, Blackwell), 8 CPU
   cores, ~15 GB RAM in WSL2. All training, the teacher, the local judge and vLLM serving run
   locally. The CUDA build of PyTorch, vLLM and bitsandbytes must support Blackwell (sm_120,
-  CUDA 12.8+); this is verified in stage 0 before anything else.
-- **Python version:** the newest that PyTorch, vLLM and TRL ship wheels for (likely 3.12/3.13).
+  CUDA 12.8+; the CUDA 13.0 build is used); this is verified in stage 0 before anything else.
+- **Python version:** 3.14, the newest the whole stack supports (vLLM 0.34 requires <3.15;
+  PyTorch, TRL, PEFT and bitsandbytes already support it). PyTorch 2.14.0 from the CUDA 13.0
+  index, matching vLLM's pin.
 - **Budget: as cheap as possible.** AWS is used for S3 (datasets and artifacts), IAM (a
   least-privilege user) and Bedrock (the baseline on the golden set, and the agent fallback).
   No GPU instances. AWS Budgets alarms at $2 / $5 / $10 are created before any paid call.

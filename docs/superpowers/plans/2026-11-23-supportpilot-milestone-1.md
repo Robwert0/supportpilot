@@ -8,13 +8,13 @@
 
 **Architecture:** One Python package `supportpilot` (src layout) managed by uv. Pure functions and small classes per file, NumPy/PyTorch code separated from data loading and scripts. Tests run on CPU by default; GPU, slow and network tests are opt-in markers.
 
-**Tech Stack:** Python 3.12, uv, NumPy, PyTorch (CUDA 12.8 build), Hugging Face `datasets`, boto3, pytest, moto, scikit-learn (test oracle only), ruff, mypy. Serving check only: vLLM, bitsandbytes.
+**Tech Stack:** Python 3.14, uv, NumPy, PyTorch 2.14.0 (CUDA 13.0 build, the version vLLM 0.34 pins), Hugging Face `datasets`, boto3, pytest, moto, scikit-learn (test oracle only), ruff, mypy. Serving check only: vLLM, bitsandbytes.
 
 **Spec:** `docs/superpowers/specs/2026-11-23-supportpilot-design.md`
 
 ## Global Constraints
 
-- Python `>=3.12,<3.13`; PyTorch from the CUDA 12.8 wheel index (Blackwell `sm_120` support).
+- Python `>=3.14,<3.15` (vLLM 0.34 requires `<3.15`); `torch==2.14.0` from the CUDA 13.0 wheel index `https://download.pytorch.org/whl/cu130` (Blackwell `sm_120` support; matches vLLM's pin).
 - GPU: RTX 5070 Ti, 16 GB VRAM, compute capability (12, 0); all training local.
 - No code comments or docstrings. ruff + mypy (`strict = true`, `ignore_missing_imports` for ML libs) + pytest must pass before every commit.
 - pytest markers: `gpu`, `slow`, `network`; default run excludes all three (`addopts = -m "not gpu and not slow and not network"`).
@@ -42,7 +42,7 @@
 **Interfaces:**
 - Produces: the `uv` environment every later task uses; markers `gpu`, `slow`, `network`.
 
-- [ ] **Step 1: Create the project** with `uv init --package --name supportpilot --python 3.12`, add PyTorch from `https://download.pytorch.org/whl/cu128` via `[tool.uv.sources]` + `[[tool.uv.index]]` (explicit index), add `numpy`, dev group `pytest ruff mypy scikit-learn`, ruff line length 100, mypy strict, pytest markers and `addopts` from Global Constraints.
+- [ ] **Step 1: Create the project** with `uv init --package --name supportpilot --python 3.14`, add `torch==2.14.0` from `https://download.pytorch.org/whl/cu130` via `[tool.uv.sources]` + `[[tool.uv.index]]` (explicit index), add `numpy`, dev group `pytest ruff mypy scikit-learn`, ruff line length 100, mypy strict, pytest markers and `addopts` from Global Constraints.
 
 - [ ] **Step 2: Write the failing GPU tests**
 
@@ -67,13 +67,13 @@ def test_bf16_matmul_runs_on_gpu() -> None:
     assert torch.isfinite(a @ a).all()
 ```
 
-- [ ] **Step 3: Run** `uv run pytest -m gpu tests/test_gpu_env.py -v` — expected: PASS if the cu128 wheel installed; if it FAILS with "no kernel image", the wheel is wrong: fix the index, never downgrade the GPU check.
+- [ ] **Step 3: Run** `uv run pytest -m gpu tests/test_gpu_env.py -v` — expected: PASS if the cu130 wheel installed; if it FAILS with "no kernel image", the wheel is wrong: fix the index, never downgrade the GPU check.
 
 - [ ] **Step 4: Write `scripts/check_gpu.py`** printing torch version, CUDA version, device name, capability and free VRAM (`torch.cuda.mem_get_info`).
 
 - [ ] **Step 5: Verify** `uv run python scripts/check_gpu.py` shows `NVIDIA GeForce RTX 5070 Ti`, capability `(12, 0)`; `uv run pytest` (CPU default) passes with 0 tests failing; `uv run ruff check . && uv run mypy src`.
 
-- [ ] **Step 6: Commit** `chore: project skeleton with CUDA 12.8 PyTorch and GPU check`
+- [ ] **Step 6: Commit** `chore: project skeleton with CUDA 13 PyTorch and GPU check`
 
 ### Task 2: Serving stack check (vLLM, bitsandbytes)
 
