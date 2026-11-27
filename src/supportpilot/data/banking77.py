@@ -3,6 +3,7 @@ from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
+from datasets import load_dataset
 
 
 @dataclass(frozen=True)
@@ -13,7 +14,12 @@ class IntentData:
 
 
 def load_banking77(split: Literal["train", "test"]) -> IntentData:
-    raise NotImplementedError
+    ds = load_dataset("legacy-datasets/banking77", split=split)
+    return IntentData(
+        texts=[text for text in ds["text"]],
+        labels=np.array(ds["label"], dtype=np.int64),
+        label_names=ds.features["label"].names,
+    )
 
 
 def stratified_split(
