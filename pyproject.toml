@@ -1,0 +1,39 @@
+[project]
+name = "supportpilot"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Robert Mirea", email = "107364412+Robwert0@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = ["numpy", "torch==2.14.0", "datasets"]
+
+[dependency-groups]
+dev = ["pytest", "ruff", "mypy", "scikit-learn"]
+
+[tool.uv.sources]
+torch = [{index = "pytorch-cu130"}]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["torch.*", "datasets.*", "sklearn.*", "vllm.*", "bitsandbytes.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+markers = ["gpu: needs CUDA", "slow: takes minutes", "network: downloads"]
+addopts = '-m "not gpu and not slow and not network"'
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
