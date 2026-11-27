@@ -21,4 +21,29 @@ def stratified_split(
     val_fraction: float,
     seed: int,
 ) -> tuple[IntentData, IntentData]:
-    raise NotImplementedError
+    train: list[int] = []
+    val: list[int] = []
+    rng = np.random.default_rng(seed)
+    for label in np.unique(data.labels):
+        idx = np.where(data.labels == label)[0]
+        class_size = len(idx)
+        k = round(class_size * val_fraction)
+        if class_size >= 2:
+            k = max(k, 1)
+
+        shuffled = rng.permutation(idx)
+        val.extend(shuffled[:k])
+        train.extend(shuffled[k:])
+
+    train_data = IntentData(
+        texts=[data.texts[i] for i in train],
+        labels=data.labels[train],
+        label_names=data.label_names,
+    )
+    val_data = IntentData(
+        texts=[data.texts[i] for i in val],
+        labels=data.labels[val],
+        label_names=data.label_names,
+    )
+
+    return train_data, val_data

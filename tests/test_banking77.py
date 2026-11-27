@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from supportpilot.data.banking77 import IntentData, load_banking77, stratified_split
 
 
@@ -55,6 +56,17 @@ def test_class_with_two_messages_still_gets_one_in_validation() -> None:
     )
     _, val = stratified_split(data, val_fraction=0.1, seed=0)
     assert set(val.labels.tolist()) == {0, 1}
+
+
+def test_validation_size_follows_each_class_size() -> None:
+    data = IntentData(
+        texts=[f"big {i}" for i in range(40)] + [f"small {i}" for i in range(4)],
+        labels=np.array([0] * 40 + [1] * 4, dtype=np.int64),
+        label_names=["big", "small"],
+    )
+    _, val = stratified_split(data, val_fraction=0.25, seed=0)
+    assert int((val.labels == 0).sum()) == 10
+    assert int((val.labels == 1).sum()) == 1
 
 
 @pytest.mark.network
