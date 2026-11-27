@@ -11,6 +11,7 @@ dependencies = ["numpy", "torch==2.14.0", "datasets"]
 
 [dependency-groups]
 dev = ["pytest", "ruff", "mypy", "scikit-learn"]
+serve = ["vllm", "bitsandbytes"]
 
 [tool.uv.sources]
 torch = [{index = "pytorch-cu130"}]
@@ -27,7 +28,7 @@ line-length = 100
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["torch.*", "datasets.*", "sklearn.*", "vllm.*", "bitsandbytes.*"]
+module = ["torch.*", "datasets.*", "sklearn.*", "vllm.*", "bitsandbytes.*", "vllm.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
