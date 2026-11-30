@@ -7,10 +7,22 @@ authors = [
     { name = "Robert Mirea", email = "107364412+Robwert0@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
-dependencies = ["numpy", "torch==2.14.0", "datasets"]
+dependencies = [
+    "numpy",
+    "torch==2.14.0",
+    "datasets",
+    "boto3>=1.44.15",
+]
 
 [dependency-groups]
-dev = ["pytest", "ruff", "mypy", "scikit-learn"]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+    "scikit-learn",
+    "moto[s3]>=5.2.6",
+    "boto3-stubs[s3]>=1.44.15",
+]
 serve = ["vllm", "bitsandbytes"]
 
 [tool.uv.sources]
