@@ -48,8 +48,10 @@ quality, latency and cost."
 4. **Serving.** vLLM (OpenAI-compatible server with the LoRA adapter) on Robert's GPU.
    Load-test it (requests/s, p50/p95 latency, tokens/s, GPU utilization). Compare with a
    managed model on Amazon Bedrock on the same golden set (quality, latency, cost per 1,000
-   tickets). The cost of running the same load on an AWS GPU instance is estimated from
-   published hourly prices and labelled as an estimate.
+   tickets). The same server and load test also run on one AWS `g6.xlarge` (NVIDIA L4, 24 GB)
+   for a planned 2–4 h session, so the table has three measured columns: local 5070 Ti, AWS
+   L4, Bedrock. L4 cost per 1,000 tickets = on-demand hourly price × measured hours. Weights
+   reach the instance through S3.
 5. **Agent.** A LangGraph graph: classify intent → retrieve → draft → guard (grounded in the
    retrieved articles, no invented account facts, PII check) → if confidence is low or the
    intent is sensitive, interrupt for a human (human-in-the-loop) → respond. Checkpointing so
@@ -75,7 +77,8 @@ quality, latency and cost."
 
 - Real customer or bank data; a real bank's brand.
 - PPO-style RLHF, distributed or multi-GPU training, pretraining.
-- An AWS GPU instance, Kubernetes, autoscaling, a deployment kept running.
+- Training on AWS, Kubernetes, autoscaling, a deployment kept running (the L4 instance exists
+  only during the benchmark session).
 - A polished frontend (a minimal demo page or CLI is enough).
 - Beating state of the art; the point is a measured, honest comparison.
 
@@ -105,8 +108,13 @@ quality, latency and cost."
   index, matching vLLM's pin.
 - **Budget: as cheap as possible.** AWS is used for S3 (datasets and artifacts), IAM (a
   least-privilege user) and Bedrock (the baseline on the golden set, and the agent fallback).
-  No GPU instances. AWS Budgets alarms at $2 / $5 / $10 are created before any paid call.
-  Expected total spend under $10, mostly Bedrock tokens; Claude spot-checks cost cents.
+  One GPU instance only for the stage 7 benchmark (on-demand `g6.xlarge`, not Spot, so an
+  interruption cannot spoil a measurement; every session ends with terminate and a check
+  for leftover EBS volumes and IPs). AWS Budgets alarms at $2 / $5 / $10 are created before any
+  paid call, with credits excluded so alerts show real usage, plus a $40 cap for the GPU part.
+  The account is on the Paid plan (needed for GPU instances); Free Tier credits ($100, up to
+  $200 with activities, expiring 12 months after account creation) cover the expected spend.
+  Never join an AWS Organization (it voids the credits).
 - **Robert's conventions:** uv, ruff, mypy (strict where practical; ML libraries are loosely
   typed), pytest, test-first; no code comments or docstrings; coaching mode (Robert writes the
   code, Claude writes failing tests, explains concepts, reviews).
@@ -149,7 +157,7 @@ Build mode: coaching.
   4. Golden test set + evaluators + judge check + MLflow + CI regression gate
   5. Teacher-generated grounded replies + LoRA SFT reply model
   6. Preference pairs + reward model + DPO
-  7. vLLM serving + load test + Bedrock comparison + AWS GPU cost estimate
+  7. vLLM serving + load test, measured on local 5070 Ti and AWS L4, + Bedrock comparison
   8. LangGraph agent with human handoff, checkpointing, retries, Langfuse
   9. FastAPI + Docker + README results + model/data cards
 
@@ -161,7 +169,8 @@ Build mode: coaching.
 - Golden ticket schema as listed in goal 6.
 - Reward model: held-out pairwise accuracy, plus an optional best-of-4 reranker in the agent.
 - Local judge for bulk scoring, validated against Robert's labels and a Claude spot-check.
-- AWS GPU numbers are estimates from published prices, never presented as measured.
+- AWS GPU numbers are measured on a `g6.xlarge` (L4) in a planned session; cost uses the
+  published on-demand price × measured hours, and the README says which instance and region.
 
 ## Left to the builder
 
@@ -171,3 +180,10 @@ Build mode: coaching.
 - Golden-set sampling method, as long as it is stratified by intent and never trained on.
 - Judge rubric wording, as long as it is written down and versioned.
 - Which intents count as sensitive (always hand off), as long as the list is written down.
+
+## Amendments
+
+- 2026-12-02: Stage 7 measures AWS GPU serving on one `g6.xlarge` (L4) instead of estimating
+  it, using the Free Tier credits. Training stays local. Account upgraded to the Paid plan.
+- 2026-12-02: AWS region is eu-north-1 (Stockholm) for everything (bucket, GPU, CLI default),
+  because `g6.xlarge` is offered there (eu-north-1a/b) and not in eu-central-1.
