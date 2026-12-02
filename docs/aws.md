@@ -1,7 +1,9 @@
 # AWS setup (guardrails first)
 
 Do these in order. Nothing paid is called until step 1 is done.
-Region for everything: **eu-central-1 (Frankfurt)**.
+Region for everything: **eu-north-1 (Stockholm)**, the EU region that offers `g6.xlarge`
+(only in eu-north-1a and eu-north-1b). Quotas, key pairs, security groups and AMI IDs are per
+region, so check the region selector (top right) before every step.
 
 ## 0. Check your credits (2 min)
 
@@ -23,20 +25,24 @@ Billing and Cost Management → Budgets → Create budget → *Customize* → *C
 
 ## 2. Request GPU quota now (3 min, approval can take days)
 
-This does not start anything or cost anything. It only lets us launch a GPU later if we decide to.
+Training stays local. The GPU is only for **measured serving** in Milestone 4: a few hours of
+vLLM load testing on one `g6.xlarge` (NVIDIA L4, 24 GB). Requesting quota costs nothing and
+starts nothing.
 
-Service Quotas → AWS services → **Amazon EC2** → search
-**"Running On-Demand G and VT instances"** → Request increase → **4** vCPUs (one g5.xlarge or
-g6.xlarge). Do the same for **"All G and VT Spot Instance Requests"** → 4.
-Reason: "Fine-tuning small open-weight language models for a personal learning project."
+1. EC2 → Instance types → search `g6.xlarge` → confirm it is offered in **eu-north-1** (a and b).
+2. Service Quotas → AWS services → **Amazon EC2** → **"Running On-Demand G and VT instances"** →
+   Request increase at account level → **4** (the unit is vCPUs; one g6.xlarge = 4).
+3. Reason: "Benchmarking LLM inference (vLLM) on one L4 instance for a few hours for a personal
+   learning project. Budget alerts are configured."
 
-If the page refuses or the request is denied, write down the message. That is useful to know.
+If the page refuses (Free plan accounts may be limited) or the request is denied, write down the
+exact message in Account facts.
 
 ## 3. S3 bucket (5 min)
 
 S3 → Create bucket.
 
-- Name: `supportpilot-<something-unique>` (names are global). Region eu-central-1.
+- Name: `supportpilot-<something-unique>` (names are global). Region eu-north-1.
 - **Block all public access: on** (the default). Versioning off. Default encryption SSE-S3.
 
 ## 4. IAM user with least privilege (10 min)
@@ -56,7 +62,7 @@ Your root account should have MFA on (IAM → Dashboard shows a warning if it do
 curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
 unzip awscliv2.zip && sudo ./aws/install && rm -rf aws awscliv2.zip
 aws --version
-aws configure --profile supportpilot   # paste the keys; region eu-central-1; output json
+aws configure --profile supportpilot   # paste the keys; region eu-north-1; output json
 ```
 
 Put the bucket name in your shell profile (`~/.bashrc`), not in the repo:
@@ -75,10 +81,11 @@ aws s3 ls --profile supportpilot                       # AccessDenied: correct, 
 ```
 
 Budgets are checked from the console (the dev user is not allowed to read budgets, on purpose).
-Step 0 and step 2 results go in the "Account facts" section below.
+Step 0 results go in the "Account facts" section below.
 
 ## Account facts
 
-- Credits: _amount, expiry_
-- Account plan: _Free / Paid_
-- GPU quota request: _submitted on, status_
+- Credits: 120$
+- Account plan: Paid
+- Budgets: 12/2/2026
+- GPU quota (G and VT, 4 vCPUs): eu-north-1, pending
