@@ -32,4 +32,3 @@ def test_upload_to_missing_bucket_raises(tmp_path: Path) -> None:
     source.write_text('{"ok": true}')
     with pytest.raises(S3UploadFailedError, match="NoSuchBucket"):
         upload_file(source, "test-bucket", "runs/a.json", client=s3)
-
