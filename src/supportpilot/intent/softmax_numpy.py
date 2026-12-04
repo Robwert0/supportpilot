@@ -52,4 +52,5 @@ class SoftmaxRegression:
         return softmax(logits)
 
     def predict(self, x: np.ndarray) -> np.ndarray:
-        return np.argmax(self.predict_proba(x), axis=1)
+        preds: np.ndarray = np.argmax(self.predict_proba(x), axis=1)
+        return preds
