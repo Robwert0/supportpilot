@@ -38,31 +38,33 @@ def test_gradients_match_numerical_gradients() -> None:
 
 
 def test_training_lowers_the_loss() -> None:
-    # X, y = problem()
-    # Train SoftmaxRegression(5, 3, seed=0) with fit(X, y, epochs=30, lr=0.5, batch_size=8)
-    # fit returns the mean loss per epoch: assert the last is lower than the first
-    raise NotImplementedError
+    X, y = problem()
+    model = SoftmaxRegression(5, 3, seed=0)
+    losses = model.fit(X, y, epochs=30, lr=0.5, batch_size=8)
+    assert losses[0] > losses[-1]
 
 
 def test_learns_separable_data() -> None:
-    # Build an easy dataset the model must get 100% right:
-    #   X = 10 stacked copies of np.eye(3) * 5   (np.vstack)  -> 30 x 3
-    #   y = [0, 1, 2] repeated 10 times          (np.tile)    -> 30 labels
-    # Train SoftmaxRegression(3, 3, seed=0) with epochs=50, lr=0.5, batch_size=10
-    # Assert predict(X) equals y for every example ((... == y).all())
-    raise NotImplementedError
+    X = np.vstack([np.eye(3) * 5] * 10)
+    y = np.tile(np.arange(3), 10)
+    model = SoftmaxRegression(3, 3, seed=0)
+    model.fit(X, y, epochs=50, lr=0.5, batch_size=10)
+    assert (model.predict(X) == y).all()
 
 
 def test_zero_row_gives_a_valid_distribution() -> None:
-    # An all-zero input (like an empty message after TF-IDF) must still give probabilities
-    # model = SoftmaxRegression(5, 3, seed=0); p = predict_proba on np.zeros((1, 5))
-    # Assert all values are finite and they sum to 1 (np.isclose)
-    raise NotImplementedError
+    X = np.zeros((1, 5))
+    model = SoftmaxRegression(5, 3, seed=0)
+    p = model.predict_proba(X)
+    assert np.isfinite(p).all()
+    assert np.isclose(p.sum(), 1.0)
 
 
 def test_same_seed_same_weights() -> None:
-    # Reproducibility: two models with seed=3, trained the same way, end up identical
-    # X, y = problem(); build two SoftmaxRegression(5, 3, seed=3)
-    # fit both with epochs=5, lr=0.1, batch_size=4
-    # Assert a.W and b.W are exactly equal (np.testing.assert_array_equal, not allclose)
-    raise NotImplementedError
+    X, y = problem()
+    model1 = SoftmaxRegression(5, 3, seed=3)
+    model1.fit(X, y, epochs=10, lr=0.5, batch_size=10)
+    model2 = SoftmaxRegression(5, 3, seed=3)
+    model2.fit(X, y, epochs=10, lr=0.5, batch_size=10)
+    np.testing.assert_array_equal(model1.W, model2.W)
+    np.testing.assert_array_equal(model1.b, model2.b)

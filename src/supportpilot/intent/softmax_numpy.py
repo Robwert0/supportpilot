@@ -4,7 +4,7 @@ import numpy as np
 def softmax(logits: np.ndarray) -> np.ndarray:
     logits = logits - np.max(logits, axis=1, keepdims=True)
     exp = np.exp(logits)
-    probs = exp / np.sum(exp, axis=1, keepdims=True)
+    probs: np.ndarray = exp / np.sum(exp, axis=1, keepdims=True)
     return probs
 
 
@@ -29,3 +29,27 @@ class SoftmaxRegression:
         dW = x.T @ dlogits + self.l2 * self.W
         db = dlogits.sum(axis=0)
         return float(loss), dW, db
+
+    def fit(
+        self, x: np.ndarray, y: np.ndarray, *, epochs: int, lr: float, batch_size: int
+    ) -> list[float]:
+        losses: list[float] = []
+        n = len(x)
+        for _ in range(epochs):
+            order = self.rng.permutation(n)
+            epoch_losses: list[float] = []
+            for start in range(0, n, batch_size):
+                idx = order[start : start + batch_size]
+                loss, dW, db = self.loss_and_grads(x[idx], y[idx])
+                self.W -= lr * dW
+                self.b -= lr * db
+                epoch_losses.append(loss)
+            losses.append(float(np.mean(epoch_losses)))
+        return losses
+
+    def predict_proba(self, x: np.ndarray) -> np.ndarray:
+        logits = x @ self.W + self.b
+        return softmax(logits)
+
+    def predict(self, x: np.ndarray) -> np.ndarray:
+        return np.argmax(self.predict_proba(x), axis=1)
