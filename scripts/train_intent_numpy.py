@@ -79,7 +79,7 @@ def main() -> None:
     if best_params is None:
         raise RuntimeError("No params found")
     lr, l2 = best_params
-    model, losses = train(x_train, train_data.labels, n_classes, lr, l2)
+    model, _ = train(x_train, train_data.labels, n_classes, lr, l2)
     train_seconds = time.perf_counter() - start
 
     # Evaluate model metrics
