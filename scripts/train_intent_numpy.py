@@ -54,9 +54,6 @@ def main() -> None:
     test = load_banking77("test")
     train_data, val_data = stratified_split(train_full, val_fraction=VAL_FRACTION, seed=SEED)
     n_classes = len(train_full.label_names)
-    print(
-        f"Train size: {len(train_data.texts)} \nValidation size: {len(val_data.texts)} \nTest size: {len(test.texts)} \nNumber of classes: {n_classes}"
-    )
 
     # Train the data
     text = train_data.texts
@@ -65,9 +62,6 @@ def main() -> None:
         vectorizer.transform(text),
         vectorizer.transform(val_data.texts),
         vectorizer.transform(test.texts),
-    )
-    print(
-        f"Vocabulary size: {len(vectorizer.vocabulary)}, x_train: {x_train.shape}, x_val: {x_val.shape}, x_test: {x_test.shape}"
     )
 
     # Train the model
@@ -79,9 +73,6 @@ def main() -> None:
         if f1 > best_f1:
             best_f1 = f1
             best_params = (lr, l2)
-        print(f"lr={lr} l2={l2} val macro_F1={f1:.4f}")
-
-    print(f"Best params: {best_params}")
 
     # Retrain and Times the Model
     start = time.perf_counter()
@@ -90,14 +81,10 @@ def main() -> None:
     lr, l2 = best_params
     model, losses = train(x_train, train_data.labels, n_classes, lr, l2)
     train_seconds = time.perf_counter() - start
-    print(
-        f"loss: first epoch {losses[0]:.3f} → last epoch {losses[-1]:.3f}  ({train_seconds:.1f} s)"
-    )
 
     # Evaluate model metrics
     val_metrics = evaluate(model, x_val, val_data.labels, n_classes)
     test_metrics = evaluate(model, x_test, test.labels, n_classes)
-    print(f"Validation metrics: {val_metrics}\nTest metrics: {test_metrics}")
 
     # Save the results
     results = {
