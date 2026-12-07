@@ -135,8 +135,9 @@ The default test command excludes GPU, slow and network tests. Run the core GPU 
 uv run --frozen pytest tests/test_gpu_env.py tests/test_bag_torch.py -m gpu
 ```
 
-Serving smoke tests need the optional `serve` dependency group. They import bitsandbytes and
-vLLM only when their tests execute, so CPU test collection works with the default environment.
+Serving smoke tests need the optional `serve` dependency group. Imports remain at the top of
+the test module; `tests/conftest.py` excludes that module from automatic collection when
+bitsandbytes or vLLM is missing, so CPU tests work with the default environment.
 The vLLM test downloads a model and is marked GPU, slow and network:
 
 ```bash
