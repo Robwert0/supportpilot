@@ -19,4 +19,3 @@ def test_write_results_roundtrip(tmp_path: Path) -> None:
     source = tmp_path / "r.json"
     write_results(source, record)
     assert json.loads(source.read_text(encoding="utf-8"))["label_names"] == ["a"]
-
