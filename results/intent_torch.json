@@ -5,7 +5,7 @@
     "dropout": 0.2,
     "epochs": 61,
     "lr": 0.001,
-    "max_epochs": 30,
+    "max_epochs": 100,
     "patience": 5,
     "val_fraction": 0.1,
     "vocabulary_size": 1435

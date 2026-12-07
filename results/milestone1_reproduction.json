@@ -1,0 +1,132 @@
+{
+  "checks": {
+    "core_gpu_tests": {
+      "deselected": 7,
+      "passed": 4
+    },
+    "cpu_tests": {
+      "deselected": 7,
+      "passed": 41
+    },
+    "mypy_src": "passed",
+    "ruff_check": "passed",
+    "ruff_format_check": "passed"
+  },
+  "date": "2026-12-08",
+  "environment": {
+    "cached_packages_and_data": true,
+    "fresh_clone": true,
+    "fresh_virtual_environment": true,
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "locked_dependencies": true,
+    "numpy": "2.4.6",
+    "python": "3.14.3",
+    "thread_settings": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "torch": "2.14.0+cu130"
+  },
+  "limitations": [
+    "This verifies one machine, environment and learning seed, not cross-platform bitwise reproducibility.",
+    "Temperature and scaled ECE vary slightly with CPU thread settings; all displayed classification and ECE metrics reproduce.",
+    "Training times vary with machine load and verification jobs can overlap; this is not a speed benchmark.",
+    "Optional serving tests were not run in the default dependency environment."
+  ],
+  "models": {
+    "intent_numpy": {
+      "accuracy_and_macro_f1_match_exactly": true,
+      "metric_differences": {
+        "test.accuracy": 0.0,
+        "test.ece": 0.0,
+        "test.macro_f1": 0.0,
+        "val.accuracy": 0.0,
+        "val.ece": 5.551115123125783e-17,
+        "val.macro_f1": 0.0
+      },
+      "metrics_match_to_four_decimal_places": true,
+      "reference": {
+        "test": {
+          "accuracy": 0.8707792207792208,
+          "ece": 0.2539332971220611,
+          "macro_f1": 0.8710843601511729
+        },
+        "val": {
+          "accuracy": 0.8554336989032901,
+          "ece": 0.2446541972789106,
+          "macro_f1": 0.851780339207286
+        }
+      },
+      "reference_train_seconds": 2.8976756730007764,
+      "reproduced": {
+        "test": {
+          "accuracy": 0.8707792207792208,
+          "ece": 0.2539332971220611,
+          "macro_f1": 0.8710843601511729
+        },
+        "val": {
+          "accuracy": 0.8554336989032901,
+          "ece": 0.24465419727891066,
+          "macro_f1": 0.851780339207286
+        }
+      },
+      "reproduced_train_seconds": 5.2021999019998475
+    },
+    "intent_torch": {
+      "accuracy_and_macro_f1_match_exactly": true,
+      "epochs": 61,
+      "max_epochs_metadata": {
+        "previously_recorded": 30,
+        "reproduced": 100
+      },
+      "metric_differences": {
+        "test.accuracy": 0.0,
+        "test.ece": -5.107576196840963e-06,
+        "test.ece_raw": 0.0,
+        "test.macro_f1": 0.0,
+        "val.accuracy": 0.0,
+        "val.ece": -2.471393982655945e-07,
+        "val.ece_raw": 0.0,
+        "val.macro_f1": 0.0
+      },
+      "metrics_match_to_four_decimal_places": true,
+      "reference": {
+        "test": {
+          "accuracy": 0.8967532467532467,
+          "ece": 0.018741731718182563,
+          "ece_raw": 0.015110076886492865,
+          "macro_f1": 0.8971286420318068
+        },
+        "val": {
+          "accuracy": 0.8963110667996012,
+          "ece": 0.03235146932207342,
+          "ece_raw": 0.030645720192703892,
+          "macro_f1": 0.8926788840616987
+        }
+      },
+      "reference_train_seconds": 15.42077909999989,
+      "reproduced": {
+        "test": {
+          "accuracy": 0.8967532467532467,
+          "ece": 0.018736624141985722,
+          "ece_raw": 0.015110076886492865,
+          "macro_f1": 0.8971286420318068
+        },
+        "val": {
+          "accuracy": 0.8963110667996012,
+          "ece": 0.03235122218267515,
+          "ece_raw": 0.030645720192703892,
+          "macro_f1": 0.8926788840616987
+        }
+      },
+      "reproduced_train_seconds": 35.85565332399983,
+      "temperature": {
+        "reference": 1.1212584972381592,
+        "reproduced": 1.1212007999420166
+      }
+    }
+  },
+  "numpy_confusion_matrix_matches_exactly": true,
+  "source_commit": "4ceca6d6aef293fad9f59227cd00946355c5db26"
+}
