@@ -422,7 +422,11 @@ def test_ece_of_overconfident_wrong_predictions() -> None:
 - Test: `tests/test_results_schema.py`
 
 **Interfaces:**
-- Consumes: Tasks 3, 5, 6.
+- Consumes (as built in Tasks 3, 5, 6, checked against `main` on 2026-12-04):
+  - `load_banking77(split) -> IntentData` with `texts: list[str]`, `labels: NDArray[int64]`, `label_names: list[str]` (77 names); `stratified_split(data, val_fraction, seed) -> (train_part, val_part)`
+  - `TfidfVectorizer(max_features=None, min_df=1)`: `.fit(texts)`, `.transform(texts) -> float32 (n, V)` dense, rows L2-normalised. Known deviation: `max_features` ranks by document frequency, not total count.
+  - `SoftmaxRegression(n_features, n_classes, l2=1e-4, seed=0)`: `.fit(x, y, *, epochs, lr, batch_size) -> list[float]` (mean loss per epoch), `.predict_proba(x)`, `.predict(x)`
+  - `accuracy`, `macro_f1(..., n_classes)`, `confusion_matrix(..., n_classes) -> int64`, `expected_calibration_error(probs, y_true, n_bins=15)`
 - Produces: `results/intent_numpy.json` with keys `model`, `seed`, `hyperparams`, `label_names`, `val` and `test` (each `{accuracy, macro_f1, ece}`), `train_seconds`; and `results/intent_numpy_confusion.npy`. Later tasks write the same schema.
 - Shared helper: `src/supportpilot/eval/report.py`: `write_results(path: Path, record: dict[str, object]) -> None` and `REQUIRED_KEYS: frozenset[str]`.
 
@@ -450,7 +454,16 @@ def test_write_results_roundtrip(tmp_path: Path) -> None:
 
 - [ ] **Step 2: Run** — FAIL; **implement** `report.py`; **run** — PASS.
 - [ ] **Step 3: Write `scripts/train_intent_numpy.py`**: load train/test, split validation (10%, seed 0), fit TF-IDF on the train part only, tune `lr` and `l2` on validation (a small grid, at most 6 runs), retrain the best on the train part, evaluate validation and test once, write the results with `label_names`.
-- [ ] **Step 4: Run** `uv run python scripts/train_intent_numpy.py` — expected: test accuracy ≥ 0.80 (published TF-IDF + linear baselines on BANKING77 land in the mid-80s; much lower means a bug). Run it twice: identical metrics.
+  Decisions filled in for this step (2026-12-04):
+  - Vectorizer: `TfidfVectorizer(max_features=5000)` (the matrix is dense: about 9,000 × 5,000 float32 ≈ 180 MB; record the real vocabulary size in `hyperparams`).
+  - Fixed training settings: `epochs=30`, `batch_size=64`, model `seed=0`.
+  - Grid (6 runs): `lr ∈ {0.5, 2.0}` × `l2 ∈ {1e-5, 1e-4, 1e-3}`.
+  - Selection: highest **validation macro-F1**; ties go to the smaller `l2`. The test split is not touched until the winner is fixed.
+  - “Retrain the best” means: build a fresh model with the winning settings and the same seed, fit it on the train part, then evaluate. With the same seed this equals the grid run, which is a useful check.
+  - Log the per-epoch loss of the winner: the first value should be close to `ln 77 ≈ 4.34` (the loss-at-init check from Task 6).
+  - Write `results/intent_numpy.json` with `write_results`, and `results/intent_numpy_confusion.npy` from `confusion_matrix` on the test split.
+  - Optional: if `SUPPORTPILOT_BUCKET` is set, upload both files with `upload_file` (Task 4) under `results/`.
+- [ ] **Step 4: Run** `uv run python scripts/train_intent_numpy.py` — expected: test accuracy ≥ 0.80 (published TF-IDF + linear baselines on BANKING77 land in the mid-80s; much lower means a bug). Run it twice: identical metrics. If accuracy is far below 0.80, check in this order: loss at epoch 1 ≈ 4.34, loss falling, train-part accuracy (should be well above test), then the grid range of `lr`.
 - [ ] **Step 5: Add the README results row** (model, val acc, test acc, macro-F1, ECE, train time) from the JSON.
 - [ ] **Step 6: Commit** `feat: NumPy intent model results on BANKING77`
 
