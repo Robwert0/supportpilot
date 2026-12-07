@@ -9,6 +9,17 @@ Data: [BANKING77](https://huggingface.co/datasets/legacy-datasets/banking77)
 `docs/data/banking77.md`). Training, vocabulary construction and temperature fitting exclude
 the test split.
 
+## What Milestone 1 demonstrates
+
+- Implemented TF-IDF and softmax regression in NumPy, with hand-derived gradients checked
+  against finite differences and classification metrics checked against scikit-learn.
+- Trained a PyTorch embedding-bag classifier on an RTX 5070 Ti, using a stratified validation
+  split, a training-only vocabulary, early stopping and restoration of the best model weights.
+- Measured held-out accuracy, macro-F1 and calibration error; fitted temperature on validation
+  data and profiled CPU/CUDA operations over 20 training batches after 5 warm-up batches.
+- Reproduced the recorded accuracy and macro-F1 in a fresh clone and virtual environment
+  using locked dependencies. The verification details and numerical limits are below.
+
 ## Results
 
 Intent classification on BANKING77. Validation is 10% of the training split (stratified, seed 0);
@@ -39,7 +50,7 @@ it is right 87% of the time, hence the high ECE. This baseline does not apply te
 
 Full record: `results/intent_numpy.json`; test confusion matrix: `results/intent_numpy_confusion.npy`.
 
-**PyTorch intent model ** A training-only vocabulary of 1,435 entries
+**PyTorch intent model.** A training-only vocabulary of 1,435 entries
 feeds a mean `EmbeddingBag` with 128-dimensional learned vectors, dropout 0.2 and a linear
 classifier over 77 intents. Adam uses `lr = 0.001` and batches of 64. Training stops after
 5 epochs without improved validation macro-F1, with a limit of 100 epochs. The recorded run
@@ -60,8 +71,9 @@ The current results do not record cross-entropy before and after scaling, so the
 establish whether that objective improved.
 
 Full record: `results/intent_torch.json`; checkpoint: `artifacts/intent_torch.pt` (weights,
-vocabulary, label names, model configuration and temperature). The stored JSON still reports
-`max_epochs = 30`, a metadata error from before the script was corrected to use `MAX_EPOCHS = 100`.
+vocabulary, label names, model configuration and temperature). The epoch-limit metadata is
+corrected to 100, matching the script and the reproduced run; the original scores and timing
+are preserved.
 
 ## Profiling
 
@@ -89,40 +101,79 @@ not an uninstrumented training benchmark.
 
 ## Reproduce
 
-Requires [uv](https://docs.astral.sh/uv/) and Python 3.14.
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.14; verification used Python 3.14.3,
+NumPy 2.4.6 and PyTorch 2.14.0+cu130 from `uv.lock`. Reproducing the PyTorch GPU results
+requires a CUDA-capable machine. From a fresh clone:
 
 ```bash
-uv sync
-uv run pytest                                  # fast CPU tests
-uv run python scripts/train_intent_numpy.py    # downloads BANKING77, trains, writes results/
-uv run python scripts/train_intent_torch.py    # trains, calibrates, writes results/ and artifacts/
-uv run python scripts/profile_intent_torch.py  # writes the trace and prints profiling tables
+git clone https://github.com/Robwert0/supportpilot.git supportpilot-clean
+cd supportpilot-clean
+uv sync --frozen --python 3.14.3
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+uv run --frozen pytest
+uv run --frozen python scripts/train_intent_numpy.py
+uv run --frozen python scripts/train_intent_torch.py
+uv run --frozen python scripts/profile_intent_torch.py
 ```
+
+The first training run downloads BANKING77. The NumPy script writes its metrics and confusion
+matrix to `results/`; the PyTorch script writes metrics to `results/` and its checkpoint to
+`artifacts/`. The profiler exports its trace and prints operation tables. Numerical-library
+thread counts are bounded to avoid oversubscription on small batches.
 
 PyTorch scripts use CUDA when available and otherwise fall back to CPU. The model checkpoint
 is saved separately from the results JSON; the profiler uses a fresh model and does not replace
-that checkpoint. Both training scripts use seed 0. The NumPy script has reproduced identical
-metrics across runs (only `train_seconds` varies); exact PyTorch reproducibility across GPU
-runs and a clean-clone reproduction check remain to be verified.
+that checkpoint. Both training scripts use seed 0. Training times depend on machine load and
+are excluded from the reproducibility comparison. CPU fallback is useful for running the
+code, but the recorded PyTorch results were verified on the GPU.
 
-GPU, slow and network tests are opt-in: `uv run pytest -m gpu` selects GPU tests.
+The default test command excludes GPU, slow and network tests. Run the core GPU checks with:
+
+```bash
+uv run --frozen pytest tests/test_gpu_env.py tests/test_bag_torch.py -m gpu
+```
+
+Serving smoke tests need the optional `serve` dependency group. They import bitsandbytes and
+vLLM only when their tests execute, so CPU test collection works with the default environment.
+The vLLM test downloads a model and is marked GPU, slow and network:
+
+```bash
+uv sync --frozen --group serve
+uv run --frozen --group serve pytest tests/test_serving_env.py -m gpu
+```
 
 Project checks:
 
 ```bash
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src
-uv run pytest
+uv run --frozen ruff check .
+uv run --frozen ruff format --check .
+uv run --frozen mypy src
+uv run --frozen pytest
 ```
+
+## Reproduction verification
+
+Verified on 2026-12-08 from a fresh clone, with a new virtual environment installed from
+`uv.lock` using cached packages and BANKING77 data. Verification source: `4ceca6d`, which adds
+the optional-serving-import fix to merged main. The default CPU suite passed 41 tests;
+4 core GPU tests passed. Ruff lint/format checks and mypy over `src` passed.
+
+Both models reproduced validation/test accuracy and macro-F1 exactly, and the NumPy test
+confusion matrix matched exactly. All classification and ECE metrics matched to four decimal
+places. NumPy validation ECE differed only at floating-point rounding precision; PyTorch
+temperature and scaled ECE differed slightly with CPU thread settings. This verifies the
+published rounded scores on this machine, rather than bitwise agreement across environments.
+Full values, differences, versions and check results: `results/milestone1_reproduction.json`.
 
 ## Status
 
 Milestone 1 (classic ML foundations): NumPy and PyTorch classifiers, temperature fitting and
-a CPU/CUDA profiling run are implemented with recorded results. The latest temperature fit
-did not reduce ECE. Remaining wrap-up work includes regenerating the corrected run metadata,
-checking calibration cross-entropy, running the project checks and verifying reproduction
-from a clean clone. The next development stage is help-centre retrieval and evaluation.
+a CPU/CUDA profiling run are implemented with recorded results and fresh-clone verification.
+The latest temperature fit did not meet the ECE-improvement target; cross-entropy before and
+after fitting is not yet logged. These remain documented limitations. The next development
+stage is help-centre retrieval and evaluation.
 
 Design: `docs/superpowers/specs/2026-11-23-supportpilot-design.md`;
 plan: `docs/superpowers/plans/2026-11-23-supportpilot-milestone-1.md`.
