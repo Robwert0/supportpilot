@@ -77,7 +77,7 @@ def main() -> None:
     # Retrain and Times the Model
     start = time.perf_counter()
     if best_params is None:
-        raise Exception("No params found")
+        raise RuntimeError("No params found")
     lr, l2 = best_params
     model, losses = train(x_train, train_data.labels, n_classes, lr, l2)
     train_seconds = time.perf_counter() - start
@@ -90,7 +90,7 @@ def main() -> None:
     results = {
         "model": "numpy_softmax_tfidf",
         "seed": SEED,
-        "hyperparams" : {
+        "hyperparams": {
             "lr": lr,
             "l2": l2,
             "epochs": EPOCHS,
@@ -106,7 +106,6 @@ def main() -> None:
 
     write_results(RESULTS_JSON, results)
     np.save(RESULTS_CONFUSION, confusion_matrix(test.labels, model.predict(x_test), n_classes))
-        
 
 
 if __name__ == "__main__":
