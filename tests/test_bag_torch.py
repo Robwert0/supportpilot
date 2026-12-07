@@ -20,7 +20,7 @@ LABELS = [0, 0, 1, 1] * 8
 
 def batches(vocab: dict[str, int]) -> DataLoader[tuple[list[int], int]]:
     items = [(encode(t, vocab), y) for t, y in zip(TEXTS, LABELS)]
-    return DataLoader(items, batch_size=8, shuffle=True, collate_fn=collate)
+    return DataLoader(items, batch_size=8, shuffle=True, collate_fn=collate)  # type: ignore[arg-type]
 
 
 def test_vocab_reserves_pad_and_unk_then_alphabetical() -> None:
@@ -61,6 +61,7 @@ def test_forward_gives_one_row_of_logits_per_message() -> None:
 
 
 def test_loss_goes_down_and_it_overfits_a_tiny_set() -> None:
+    set_seed(0)
     vocab = build_vocab(TEXTS)
     model = BagClassifier(len(vocab), 2, dim=16, dropout=0.0)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.05)
