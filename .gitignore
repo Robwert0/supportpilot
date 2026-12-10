@@ -6,7 +6,9 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .env
-/data/
+/data/*
+!/data/helpcentre/
+!/data/golden/
 models/
 mlruns/
 .claude/
