@@ -88,4 +88,4 @@ Step 0 results go in the "Account facts" section below.
 - Credits: 120$
 - Account plan: Paid
 - Budgets: 12/2/2026
-- GPU quota (G and VT, 4 vCPUs): eu-north-1, pending
+- GPU quota (G and VT, 4 vCPUs): eu-north-1, approved (confirmed 2026-12-10)
