@@ -132,17 +132,34 @@ code, but the recorded PyTorch results were verified on the GPU.
 The default test command excludes GPU, slow and network tests. Run the core GPU checks with:
 
 ```bash
-uv run --frozen pytest tests/test_gpu_env.py tests/test_bag_torch.py -m gpu
+uv run --frozen pytest tests/env/test_gpu_env.py tests/intent/test_bag_torch.py -m gpu
 ```
 
 Serving smoke tests need the optional `serve` dependency group. Imports remain at the top of
-the test module; `tests/conftest.py` excludes that module from automatic collection when
+the test modules; `tests/env/conftest.py` excludes those modules from automatic collection when
 bitsandbytes or vLLM is missing, so CPU tests work with the default environment.
-The vLLM test downloads a model and is marked GPU, slow and network:
+The vLLM tests download models and are marked GPU, slow and network:
 
 ```bash
 uv sync --frozen --group serve
-uv run --frozen --group serve pytest tests/test_serving_env.py -m gpu
+uv run --frozen --group serve pytest tests/env/test_serving_env.py tests/env/test_teacher_env.py -m gpu
+```
+
+Teacher model (Milestone 2): `Qwen/Qwen3-VL-8B-Instruct-FP8` (Apache-2.0) runs in vLLM 0.34
+with `gpu_memory_utilization=0.85`, `max_model_len=4090` and image/video inputs disabled
+(`limit_mm_per_prompt` set to 0). Measured on 2026-12-10 with `scripts/teacher_smoke.py`
+(one article request, default sampling):
+
+| Measure | Value |
+|---|---|
+| Weights in GPU memory | 8.89 GiB (vision encoder not loaded) |
+| KV cache | 2.81 GiB, 20,450 tokens |
+| Peak GPU memory | about 14.8 of 15.9 GiB, including about 1.3 GiB used by Windows |
+| Load time (engine init 14.6 s) | 30.8 s |
+| Generation, one request | 86.6 tokens/s (about 690 tokens in 8.0 s) |
+
+```bash
+uv run --frozen --group serve python scripts/teacher_smoke.py
 ```
 
 Project checks:
