@@ -1,9 +1,9 @@
 import time
 from itertools import product
-from pathlib import Path
 
 import numpy as np
 
+from supportpilot import config
 from supportpilot.data.banking77 import load_banking77, stratified_split
 from supportpilot.eval.metrics import (
     accuracy,
@@ -15,14 +15,12 @@ from supportpilot.eval.report import write_results
 from supportpilot.features.tfidf import TfidfVectorizer
 from supportpilot.intent.softmax_numpy import SoftmaxRegression
 
-SEED = 0
-VAL_FRACTION = 0.1
 MAX_FEATURES = 5000
 EPOCHS = 30
 BATCH_SIZE = 64
 GRID = list(product([0.5, 2.0], [1e-5, 1e-4, 1e-3]))  # (lr, l2) pairs: 6 runs
-RESULTS_JSON = Path("results/intent_numpy.json")
-RESULTS_CONFUSION = Path("results/intent_numpy_confusion.npy")
+RESULTS_JSON = config.RESULTS_DIR / "intent_numpy.json"
+RESULTS_CONFUSION = config.RESULTS_DIR / "intent_numpy_confusion.npy"
 
 
 def evaluate(
@@ -43,7 +41,7 @@ def evaluate(
 def train(
     x: np.ndarray, y: np.ndarray, n_classes: int, lr: float, l2: float
 ) -> tuple[SoftmaxRegression, list[float]]:
-    model = SoftmaxRegression(x.shape[1], n_classes, l2=l2, seed=SEED)
+    model = SoftmaxRegression(x.shape[1], n_classes, l2=l2, seed=config.SEED)
     losses = model.fit(x, y, epochs=EPOCHS, lr=lr, batch_size=BATCH_SIZE)
     return model, losses
 
@@ -52,7 +50,9 @@ def main() -> None:
     # Load data
     train_full = load_banking77("train")
     test = load_banking77("test")
-    train_data, val_data = stratified_split(train_full, val_fraction=VAL_FRACTION, seed=SEED)
+    train_data, val_data = stratified_split(
+        train_full, val_fraction=config.VAL_FRACTION, seed=config.SEED
+    )
     n_classes = len(train_full.label_names)
 
     # Train the data
@@ -89,7 +89,7 @@ def main() -> None:
     # Save the results
     results = {
         "model": "numpy_softmax_tfidf",
-        "seed": SEED,
+        "seed": config.SEED,
         "hyperparams": {
             "lr": lr,
             "l2": l2,

@@ -1,10 +1,10 @@
 import time
 from copy import deepcopy
-from pathlib import Path
 
 import torch
 from torch.utils.data import DataLoader
 
+from supportpilot import config
 from supportpilot.data.banking77 import load_banking77, stratified_split
 from supportpilot.eval.metrics import accuracy, expected_calibration_error, macro_f1
 from supportpilot.eval.report import write_results
@@ -19,10 +19,8 @@ from supportpilot.intent.bag_torch import (
 )
 from supportpilot.intent.calibration import fit_temperature
 
-SEED = 0
-VAL_FRACTION = 0.1
-CHECKPOINT_PATH = Path("artifacts/intent_torch.pt")
-RESULTS_JSON = Path("results/intent_torch.json")
+CHECKPOINT_PATH = config.ARTIFACTS_DIR / "intent_torch.pt"
+RESULTS_JSON = config.RESULTS_DIR / "intent_torch.json"
 MAX_EPOCHS = 100
 
 
@@ -50,7 +48,9 @@ def main():
     # Load data
     train_full = load_banking77("train")
     test_full = load_banking77("test")
-    train_data, val_data = stratified_split(train_full, val_fraction=VAL_FRACTION, seed=SEED)
+    train_data, val_data = stratified_split(
+        train_full, val_fraction=config.VAL_FRACTION, seed=config.SEED
+    )
     n_classes = len(train_full.label_names)
 
     # Structure the data
@@ -63,7 +63,7 @@ def main():
     test_items = [(encode(t, vocabulary), y) for (t, y) in zip(test_full.texts, test_full.labels)]
 
     # Train Model
-    set_seed(SEED)
+    set_seed(config.SEED)
 
     train_loader = DataLoader(train_items, batch_size=64, shuffle=True, collate_fn=collate)
     val_loader = DataLoader(val_items, batch_size=64, shuffle=False, collate_fn=collate)
@@ -136,7 +136,7 @@ def main():
 
     results = {
         "model": "torch_embedding_bag",
-        "seed": SEED,
+        "seed": config.SEED,
         "hyperparams": {
             "lr": optimizer.param_groups[0]["lr"],
             "epochs": epoch + 1,
@@ -146,7 +146,7 @@ def main():
             "dim": model.embed.embedding_dim,
             "dropout": model.dropout.p,
             "vocabulary_size": len(vocabulary),
-            "val_fraction": VAL_FRACTION,
+            "val_fraction": config.VAL_FRACTION,
         },
         "label_names": train_full.label_names,
         "temperature": temperature,

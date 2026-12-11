@@ -146,17 +146,21 @@ uv run --frozen --group serve pytest tests/env/test_serving_env.py tests/env/tes
 ```
 
 Teacher model (Milestone 2): `Qwen/Qwen3-VL-8B-Instruct-FP8` (Apache-2.0) runs in vLLM 0.34
-with `gpu_memory_utilization=0.85`, `max_model_len=4090` and image/video inputs disabled
-(`limit_mm_per_prompt` set to 0). Measured on 2026-12-10 with `scripts/teacher_smoke.py`
-(one article request, default sampling):
+with `gpu_memory_utilization=0.85`, `max_model_len=8192` and image/video inputs disabled
+(`limit_mm_per_prompt` set to 0). `max_model_len` was raised from 4090 on 2026-12-11 so that
+article prompts, which include the ~2,400-token bank facts sheet, fit with room for the reply.
+Measured with `scripts/teacher_smoke.py` (one article request, default sampling):
 
-| Measure | Value |
-|---|---|
-| Weights in GPU memory | 8.89 GiB (vision encoder not loaded) |
-| KV cache | 2.81 GiB, 20,450 tokens |
-| Peak GPU memory | about 14.8 of 15.9 GiB, including about 1.3 GiB used by Windows |
-| Load time (engine init 14.6 s) | 30.8 s |
-| Generation, one request | 86.6 tokens/s (about 690 tokens in 8.0 s) |
+| Measure | 2026-12-10, `max_model_len=4090` | 2026-12-11, `max_model_len=8192` |
+|---|---|---|
+| Weights in GPU memory | 8.89 GiB (vision encoder not loaded) | not re-measured |
+| KV cache | 2.81 GiB, 20,450 tokens | 2.74 GiB, 19,968 tokens (2.44 full-length requests at once) |
+| Peak GPU memory | about 14.8 of 15.9 GiB, including about 1.3 GiB used by Windows | about 14.3 of 15.9 GiB, including about 2.1 GiB used by Windows |
+| Load time | 30.8 s (engine init 14.6 s) | 70.7 s (engine init 47.2 s, of which 25.0 s compilation after the config change) |
+| Generation, one request | 86.6 tokens/s (about 690 tokens in 8.0 s) | 84.9 tokens/s (about 690 tokens in 8.1 s) |
+
+Close other GPU programs on Windows first: with about 7 GiB already in use, vLLM cannot reserve
+its 85% share and the teacher fails to load.
 
 ```bash
 uv run --frozen --group serve python scripts/teacher_smoke.py
