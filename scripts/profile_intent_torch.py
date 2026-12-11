@@ -1,10 +1,9 @@
-from pathlib import Path
-
 import torch
 from torch.nn import functional as F
 from torch.profiler import ProfilerActivity, profile, record_function
 from torch.utils.data import DataLoader
 
+from supportpilot import config
 from supportpilot.data.banking77 import load_banking77, stratified_split
 from supportpilot.intent.bag_torch import (
     BagClassifier,
@@ -14,10 +13,9 @@ from supportpilot.intent.bag_torch import (
     set_seed,
 )
 
-SEED = 0
 WARMUP_STEPS = 5
 PROFILE_STEPS = 20
-TRACE_PATH = Path("results/profile_intent_torch.json")
+TRACE_PATH = config.RESULTS_DIR / "profile_intent_torch.json"
 
 
 def train_step(model, batch, optimizer, device):
@@ -43,10 +41,10 @@ def train_step(model, batch, optimizer, device):
 
 
 def main():
-    set_seed(SEED)
+    set_seed(config.SEED)
 
     train_full = load_banking77("train")
-    train_data, _ = stratified_split(train_full, val_fraction=0.1, seed=SEED)
+    train_data, _ = stratified_split(train_full, val_fraction=config.VAL_FRACTION, seed=config.SEED)
 
     vocabulary = build_vocab(train_data.texts)
     items = [(encode(t, vocabulary), i) for t, i in zip(train_data.texts, train_data.labels)]

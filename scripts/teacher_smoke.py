@@ -2,13 +2,15 @@ import time
 
 from vllm import LLM, SamplingParams
 
+from supportpilot import config
+
 
 def main() -> None:
     load_start = time.perf_counter()
     llm = LLM(
-        model="Qwen/Qwen3-VL-8B-Instruct-FP8",
-        gpu_memory_utilization=0.85,
-        max_model_len=4090,
+        model=config.TEACHER_MODEL,
+        gpu_memory_utilization=config.TEACHER.gpu_memory_utilization,
+        max_model_len=config.TEACHER.max_model_len,
         limit_mm_per_prompt={"image": 0, "video": 0},
     )
     load_seconds = time.perf_counter() - load_start

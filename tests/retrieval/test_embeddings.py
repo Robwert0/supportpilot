@@ -3,10 +3,12 @@ import pytest
 import torch
 from sentence_transformers import SentenceTransformer
 
+from supportpilot import config
+
 
 @pytest.mark.network
 def test_embeddings_are_unit_vectors_that_rank_related_text_higher() -> None:
-    model_name = "ibm-granite/granite-embedding-small-english-r2"
+    model_name = config.EMBEDDING_MODEL
     model = SentenceTransformer(
         model_name,
         device="cpu",

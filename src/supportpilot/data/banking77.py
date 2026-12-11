@@ -5,6 +5,8 @@ import numpy as np
 import numpy.typing as npt
 from datasets import load_dataset
 
+from supportpilot import config
+
 BANKING77_LABELS: tuple[str, ...] = (
     "activate_my_card",
     "age_limit",
@@ -94,7 +96,7 @@ class IntentData:
 
 
 def load_banking77(split: Literal["train", "test"]) -> IntentData:
-    ds = load_dataset("legacy-datasets/banking77", split=split)
+    ds = load_dataset(config.DATASET_NAME, split=split)
     return IntentData(
         texts=[text for text in ds["text"]],
         labels=np.array(ds["label"], dtype=np.int64),
