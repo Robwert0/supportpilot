@@ -2,332 +2,439 @@ articles:
   - id: card-delivery-times
     title: When will my new card arrive?
     intents: [card_arrival, card_delivery_estimate]
+    sections: [Cards]
   - id: card-not-arrived
     title: My card hasn't arrived yet. What should I do?
     intents: [card_arrival]
+    sections: [Cards]
   - id: ordering-a-physical-card
     title: How do I order a physical card?
     intents: [order_physical_card]
+    sections: [Cards]
   - id: physical-card-fees
     title: Does a physical card cost anything?
     intents: [order_physical_card]
+    sections: [Cards]
   - id: receiving-your-pin
     title: How do I get the PIN for my new card?
     intents: [get_physical_card]
+    sections: [Cards, PIN and passcode]
   - id: activating-your-card
     title: How do I activate my card?
     intents: [activate_my_card, get_physical_card]
+    sections: [Cards]
   - id: linking-a-card-to-the-app
     title: How do I link a card I already have to the app?
     intents: [card_linking]
+    sections: [Cards]
   - id: reactivating-a-found-card
     title: I found a card I reported lost. Can I use it again?
     intents: [card_linking]
+    sections: [Cards]
   - id: spare-cards
     title: Can I get an extra card for my account?
     intents: [getting_spare_card]
+    sections: [Cards]
   - id: spare-card-fees
     title: Does an additional card cost anything?
     intents: [getting_spare_card]
+    sections: [Cards]
   - id: visa-or-mastercard
     title: Will I get a Visa or a Mastercard?
     intents: [visa_or_mastercard]
+    sections: [Cards]
   - id: card-expiry-and-renewal
     title: What happens when my card is about to expire?
     intents: [card_about_to_expire]
+    sections: [Cards]
   - id: ordering-a-replacement-card
     title: How do I order a replacement card?
     intents: [card_about_to_expire, lost_or_stolen_card]
+    sections: [Cards]
 
   - id: virtual-cards-explained
     title: What is a virtual card and how do I get one?
     intents: [getting_virtual_card]
+    sections: [Virtual and disposable cards]
   - id: disposable-virtual-cards
     title: How do disposable virtual cards work?
     intents: [get_disposable_virtual_card]
+    sections: [Virtual and disposable cards]
   - id: disposable-card-limits
     title: How many times can I use a disposable card?
     intents: [disposable_card_limits]
+    sections: [Virtual and disposable cards]
   - id: virtual-card-not-working
     title: Why isn't my virtual card working?
     intents: [virtual_card_not_working]
+    sections: [Virtual and disposable cards, Using cards]
   - id: using-your-card-online
     title: Using your cards for online purchases
     intents: [virtual_card_not_working, getting_virtual_card, card_acceptance]
+    sections: [Virtual and disposable cards, Using cards]
 
   - id: card-not-working
     title: Why isn't my card working?
     intents: [card_not_working]
+    sections: [Cards, Using cards, PIN and passcode]
   - id: contactless-not-working
     title: Why isn't contactless working?
     intents: [contactless_not_working]
+    sections: [Using cards]
   - id: contactless-limits
     title: What are the contactless limits?
     intents: [contactless_not_working]
+    sections: [Using cards]
   - id: card-acceptance
     title: Where can I use my card?
     intents: [card_acceptance]
+    sections: [Virtual and disposable cards, Using cards]
   - id: declined-card-payments
     title: Why was my card payment declined?
     intents: [declined_card_payment, card_not_working]
+    sections: [Using cards]
   - id: security-blocks
     title: Why are some payments blocked for security checks?
     intents: [declined_card_payment, declined_transfer, beneficiary_not_allowed]
+    sections: [Using cards, Transfers]
   - id: card-swallowed-by-atm
     title: What to do if an ATM keeps your card
     intents: [card_swallowed]
+    sections: [Cards, Cash and ATMs]
   - id: lost-or-stolen-card
     title: What to do if your card is lost or stolen
     intents: [lost_or_stolen_card]
+    sections: [Cards]
   - id: freezing-your-card
     title: How do I freeze or unfreeze my card?
     intents: [lost_or_stolen_card, compromised_card]
+    sections: [Cards]
   - id: compromised-card
     title: Someone else is using my card. What should I do?
     intents: [compromised_card]
+    sections: [Cards, Card payments]
   - id: how-we-protect-you-from-fraud
     title: How we protect you from fraud
     intents: [compromised_card, card_payment_not_recognised, cash_withdrawal_not_recognised]
+    sections: [Cards, Using cards, Card payments]
   - id: lost-or-stolen-phone
     title: What to do if your phone is lost or stolen
     intents: [lost_or_stolen_phone]
+    sections: [Cards, PIN and passcode]
 
   - id: changing-your-pin
     title: How do I change my PIN?
     intents: [change_pin]
+    sections: [PIN and passcode]
   - id: changing-your-pin-at-an-atm
     title: Can I change my PIN at a cash machine?
     intents: [change_pin]
+    sections: [PIN and passcode]
   - id: pin-blocked
     title: My PIN is blocked. How do I unblock it?
     intents: [pin_blocked]
+    sections: [PIN and passcode]
   - id: forgotten-passcode
     title: I've forgotten my app passcode
     intents: [passcode_forgotten]
+    sections: [PIN and passcode]
 
   - id: pending-card-payments
     title: Why is my card payment pending?
     intents: [pending_card_payment]
+    sections: [Card payments]
   - id: temporary-authorisation-holds
     title: What is a temporary authorisation hold?
     intents: [pending_card_payment, extra_charge_on_statement]
+    sections: [Card payments]
   - id: reverted-card-payments
     title: Why was my card payment cancelled or reverted?
     intents: ["reverted_card_payment?"]
+    sections: [Card payments]
   - id: unrecognised-card-payment
     title: I don't recognise a card payment
     intents: [card_payment_not_recognised]
+    sections: [Card payments]
   - id: disputing-a-payment
     title: How do I dispute a payment?
     intents: [card_payment_not_recognised, transaction_charged_twice, direct_debit_payment_not_recognised]
+    sections: [Card payments, Refunds]
   - id: charged-twice
     title: I've been charged twice for the same thing
     intents: [transaction_charged_twice]
+    sections: [Card payments]
   - id: card-payment-fees
     title: When is there a fee on a card payment?
     intents: [card_payment_fee_charged]
+    sections: [Card payments, Exchange and currencies]
   - id: card-payment-exchange-rate
     title: Why was my card payment converted at a different rate?
     intents: [card_payment_wrong_exchange_rate]
+    sections: [Card payments, Exchange and currencies]
   - id: extra-charge-on-statement
     title: Why is there a small extra charge on my statement?
     intents: [extra_charge_on_statement]
+    sections: [Card payments, Exchange and currencies]
 
   - id: requesting-a-refund
     title: How do I get a refund for a purchase?
     intents: [request_refund]
+    sections: [Card payments, Refunds]
   - id: refund-not-showing
     title: Why hasn't my refund appeared yet?
     intents: [Refund_not_showing_up]
+    sections: [Refunds]
   - id: refund-timelines
     title: How long do refunds take?
     intents: [Refund_not_showing_up, request_refund]
+    sections: [Refunds]
 
   - id: unrecognised-direct-debit
     title: I don't recognise a direct debit
     intents: [direct_debit_payment_not_recognised]
+    sections: [Direct debits]
   - id: managing-direct-debits
     title: How do I view and cancel direct debits?
     intents: [direct_debit_payment_not_recognised]
+    sections: [Direct debits]
 
   - id: finding-an-atm
     title: Where can I withdraw cash?
     intents: [atm_support]
+    sections: [Using cards, Cash and ATMs]
   - id: atm-withdrawal-limits
     title: How much cash can I withdraw?
     intents: [atm_support, declined_cash_withdrawal]
+    sections: [Cash and ATMs]
   - id: cash-withdrawal-fees
     title: When is there a fee on a cash withdrawal?
     intents: [cash_withdrawal_charge]
+    sections: [Exchange and currencies, Cash and ATMs]
   - id: declined-cash-withdrawal
     title: Why was my cash withdrawal declined?
     intents: [declined_cash_withdrawal]
+    sections: [Using cards, PIN and passcode, Cash and ATMs]
   - id: pending-cash-withdrawal
     title: Why is my cash withdrawal pending?
     intents: [pending_cash_withdrawal]
+    sections: [Cash and ATMs]
   - id: unrecognised-cash-withdrawal
     title: I don't recognise a cash withdrawal
     intents: [cash_withdrawal_not_recognised]
+    sections: [Card payments, Cash and ATMs]
   - id: wrong-amount-from-atm
     title: The ATM gave me the wrong amount of cash
     intents: [wrong_amount_of_cash_received]
+    sections: [Cash and ATMs]
   - id: cash-withdrawal-exchange-rate
     title: What exchange rate applies to cash withdrawals abroad?
     intents: [wrong_exchange_rate_for_cash_withdrawal]
+    sections: [Exchange and currencies, Cash and ATMs]
   - id: spending-abroad
     title: Using your card abroad
     intents: [card_payment_wrong_exchange_rate, wrong_exchange_rate_for_cash_withdrawal, card_acceptance]
+    sections: [Using cards, Exchange and currencies, Cash and ATMs]
 
   - id: ways-to-top-up
     title: How can I add money to my account?
     intents: [topping_up_by_card, transfer_into_account, top_up_by_cash_or_cheque]
+    sections: [Adding money, Receiving money]
   - id: topping-up-by-card
     title: How do I top up with a debit or credit card?
     intents: [topping_up_by_card]
+    sections: [Adding money]
   - id: topping-up-with-apple-pay-or-google-pay
     title: Topping up with Apple Pay or Google Pay
     intents: [apple_pay_or_google_pay]
+    sections: [Adding money]
   - id: adding-your-card-to-apple-pay-or-google-pay
     title: How do I add my card to Apple Pay or Google Pay?
     intents: [apple_pay_or_google_pay]
+    sections: [Virtual and disposable cards, Using cards]
   - id: automatic-top-up
     title: How does auto top-up work?
     intents: [automatic_top_up]
+    sections: [Adding money]
   - id: top-up-limits
     title: What are the top-up limits?
     intents: [top_up_limits]
+    sections: [Adding money]
   - id: pending-top-up
     title: Why is my top-up pending?
     intents: [pending_top_up]
+    sections: [Adding money]
   - id: failed-top-up
     title: Why did my top-up fail?
     intents: [top_up_failed]
+    sections: [Adding money]
   - id: reverted-top-up
     title: Why was my top-up reversed?
     intents: [top_up_reverted]
+    sections: [Adding money]
   - id: verifying-your-top-up-card
     title: Why do I need to verify my top-up card?
     intents: [verify_top_up]
+    sections: [Adding money]
   - id: top-up-card-fees
     title: Is there a fee for topping up by card?
     intents: [top_up_by_card_charge]
+    sections: [Adding money]
   - id: top-up-fees-for-international-cards
     title: Topping up with a card issued outside the UK
     intents: [top_up_by_card_charge]
+    sections: [Adding money]
   - id: top-up-bank-transfer-fees
     title: Is there a fee for topping up by bank transfer?
     intents: [top_up_by_bank_transfer_charge]
+    sections: [Receiving money]
   - id: receiving-international-transfers
     title: Receiving SWIFT and international transfers
     intents: [top_up_by_bank_transfer_charge, transfer_into_account]
+    sections: [Receiving money]
   - id: cash-and-cheque-deposits
     title: Can I top up with cash or a cheque?
     intents: [top_up_by_cash_or_cheque]
+    sections: [Adding money]
   - id: deposit-not-showing
     title: Why hasn't my cash or cheque deposit appeared?
     intents: [balance_not_updated_after_cheque_or_cash_deposit]
+    sections: [Adding money]
   - id: topping-up-by-bank-transfer
     title: How do I add money by bank transfer?
     intents: [transfer_into_account]
+    sections: [Receiving money]
   - id: incoming-transfer-not-showing
     title: Why hasn't an incoming bank transfer appeared?
     intents: [balance_not_updated_after_bank_transfer]
+    sections: [Source of funds, Receiving money]
   - id: receiving-your-salary
     title: How do I receive my salary or other payments?
     intents: [receiving_money]
+    sections: [Receiving money]
   - id: your-account-details
     title: Where do I find my account details for incoming payments?
     intents: [receiving_money]
+    sections: [Receiving money]
 
   - id: transfer-times
     title: How long do transfers take?
     intents: [transfer_timing, balance_not_updated_after_bank_transfer, pending_transfer]
+    sections: [Transfers]
   - id: sending-money-abroad
     title: How do I send money abroad?
     intents: [transfer_timing]
+    sections: [Transfers]
   - id: pending-transfers
     title: Why is my transfer pending?
     intents: [pending_transfer]
+    sections: [Transfers]
   - id: transfer-not-received
     title: My recipient hasn't received my transfer
     intents: [transfer_not_received_by_recipient]
+    sections: [Transfers]
   - id: failed-transfers
     title: Why did my transfer fail?
     intents: [failed_transfer]
+    sections: [Transfers]
   - id: transfer-limits
     title: What are the transfer limits?
     intents: [failed_transfer, declined_transfer]
+    sections: [Transfers]
   - id: declined-transfers
     title: Why was my transfer declined?
     intents: [declined_transfer]
+    sections: [Transfers]
   - id: cancelling-a-transfer
     title: Can I cancel a transfer?
     intents: [cancel_transfer]
+    sections: [Transfers]
   - id: beneficiary-restrictions
     title: Why can't I send money to this beneficiary?
     intents: [beneficiary_not_allowed]
+    sections: [Transfers]
   - id: adding-a-beneficiary
     title: How do I add a new beneficiary?
     intents: [beneficiary_not_allowed]
+    sections: [Transfers]
   - id: transfer-fees
     title: Are there fees for transfers?
     intents: [transfer_fee_charged]
+    sections: [Transfers]
 
   - id: exchange-rates-explained
     title: How are your exchange rates set?
     intents: [exchange_rate]
+    sections: [Exchange and currencies]
   - id: weekend-exchange-rates
     title: Do exchange rates change at weekends?
     intents: [exchange_rate, exchange_charge]
+    sections: [Exchange and currencies]
   - id: currency-exchange-fees
     title: Are there fees for exchanging currency?
     intents: [exchange_charge]
+    sections: [Exchange and currencies]
   - id: exchanging-currency-in-the-app
     title: How do I exchange currency in the app?
     intents: [exchange_via_app]
+    sections: [Exchange and currencies]
   - id: supported-currencies
     title: Which currencies can I hold and exchange?
     intents: [fiat_currency_support, supported_cards_and_currencies]
+    sections: [Exchange and currencies]
   - id: supported-top-up-cards
     title: Which cards can I use to top up?
     intents: [supported_cards_and_currencies]
+    sections: [Adding money]
 
   - id: minimum-age
     title: How old do I need to be to open an account?
     intents: [age_limit]
+    sections: [Opening an account]
   - id: accounts-for-children
     title: Can I open an account for my child?
     intents: [age_limit]
+    sections: [Opening an account]
   - id: supported-countries
     title: Which countries do you support?
     intents: [country_support]
+    sections: [Opening an account, Using cards]
   - id: verifying-your-identity
     title: How do I verify my identity?
     intents: [verify_my_identity]
+    sections: [Opening an account]
   - id: identity-documents
     title: Which documents can I use to verify my identity?
     intents: [verify_my_identity, unable_to_verify_identity]
+    sections: [Opening an account]
   - id: why-we-verify-identity
     title: Why do I need to verify my identity?
     intents: [why_verify_identity]
+    sections: [Opening an account]
   - id: identity-verification-failed
     title: Why couldn't my identity be verified?
     intents: [unable_to_verify_identity]
+    sections: [Opening an account]
   - id: source-of-funds
     title: Why are you asking about my source of funds?
     intents: [verify_source_of_funds]
+    sections: [Source of funds]
   - id: showing-where-your-money-came-from
     title: How do I show where my money came from?
     intents: [verify_source_of_funds]
+    sections: [Source of funds]
   - id: editing-personal-details
     title: How do I update my personal details?
     intents: [edit_personal_details]
+    sections: [Personal details]
   - id: changing-your-name
     title: How do I change the name on my account?
     intents: [edit_personal_details]
+    sections: [Personal details]
   - id: closing-your-account
     title: How do I close my account?
     intents: [terminate_account]
+    sections: [Closing the account]
   - id: your-money-when-you-close-your-account
     title: What happens to my money when I close my account?
     intents: [terminate_account]
+    sections: [Closing the account]

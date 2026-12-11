@@ -27,6 +27,9 @@ class TeacherSettings:
     gpu_memory_utilization: float = 0.85
     max_model_len: int = 8192
     article_max_tokens: int = 1000
+    article_temperature: float = 0.3
+    seed: int = SEED
+    repetition_penalty: float = 1.05
 
 
 TEACHER = TeacherSettings()
