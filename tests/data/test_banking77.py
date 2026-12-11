@@ -1,7 +1,12 @@
 import numpy as np
 import pytest
 
-from supportpilot.data.banking77 import IntentData, load_banking77, stratified_split
+from supportpilot.data.banking77 import (
+    BANKING77_LABELS,
+    IntentData,
+    load_banking77,
+    stratified_split,
+)
 
 
 def toy() -> IntentData:
@@ -77,3 +82,12 @@ def test_banking77_shapes() -> None:
     assert train.label_names == test.label_names
     assert type(train.texts) is list
     assert train.labels.dtype == np.int64
+
+
+def test_label_constant_has_77_unique_names() -> None:
+    assert len(BANKING77_LABELS) == len(set(BANKING77_LABELS)) == 77
+
+
+@pytest.mark.network
+def test_label_constant_matches_dataset() -> None:
+    assert tuple(load_banking77("train").label_names) == BANKING77_LABELS
