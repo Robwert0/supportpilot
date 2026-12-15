@@ -1,10 +1,8 @@
 import pytest
 from langchain_core.embeddings import DeterministicFakeEmbedding
-from langchain_huggingface import HuggingFaceEmbeddings
 
-from supportpilot import config
 from supportpilot.helpcentre.articles import Article
-from supportpilot.retrieval.index import Retriever, build_retriever
+from supportpilot.retrieval.index import Retriever, build_retriever, load_embeddings
 
 ARTICLES = [
     Article(
@@ -58,11 +56,13 @@ def test_empty_query_still_returns_ids() -> None:
 @pytest.mark.slow
 @pytest.mark.network
 def test_exact_title_query_returns_that_article_first() -> None:
-    embeddings = HuggingFaceEmbeddings(
-        model_name=config.EMBEDDING_MODEL,
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True},
-    )
-    retriever = build_retriever(ARTICLES, embeddings)
+    retriever = build_retriever(ARTICLES, load_embeddings())
     for article in ARTICLES:
         assert retriever.search(article.title, 1) == [article.id]
+
+
+@pytest.mark.slow
+@pytest.mark.network
+def test_load_embeddings_gives_unit_vectors() -> None:
+    vector = load_embeddings().embed_query("my card hasn't arrived")
+    assert sum(x * x for x in vector) ** 0.5 == pytest.approx(1.0, abs=1e-5)

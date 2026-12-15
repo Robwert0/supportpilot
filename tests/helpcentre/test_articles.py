@@ -7,6 +7,7 @@ import yaml
 from supportpilot.helpcentre.articles import (
     ARTICLE_RULES,
     Article,
+    articles_sha256,
     build_article_messages,
     load_articles,
     parse_article,
@@ -229,3 +230,34 @@ def test_load_articles_error_names_the_file(tmp_path: Path) -> None:
 def test_load_articles_empty_directory_raises(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="no articles"):
         load_articles(tmp_path)
+
+
+def write_two_files(directory: Path) -> None:
+    (directory / "card-a.md").write_text("first article\n", encoding="utf-8")
+    (directory / "card-b.md").write_text("second article\n", encoding="utf-8")
+
+
+def test_articles_sha256_is_a_hex_digest(tmp_path: Path) -> None:
+    write_two_files(tmp_path)
+    digest = articles_sha256(tmp_path)
+    assert len(digest) == 64
+    assert set(digest) <= set("0123456789abcdef")
+
+
+def test_articles_sha256_same_files_same_hash(tmp_path: Path) -> None:
+    write_two_files(tmp_path)
+    assert articles_sha256(tmp_path) == articles_sha256(tmp_path)
+
+
+def test_articles_sha256_changes_when_content_changes(tmp_path: Path) -> None:
+    write_two_files(tmp_path)
+    before = articles_sha256(tmp_path)
+    (tmp_path / "card-b.md").write_text("second articlE\n", encoding="utf-8")
+    assert articles_sha256(tmp_path) != before
+
+
+def test_articles_sha256_changes_when_a_file_is_renamed(tmp_path: Path) -> None:
+    write_two_files(tmp_path)
+    before = articles_sha256(tmp_path)
+    (tmp_path / "card-b.md").rename(tmp_path / "card-c.md")
+    assert articles_sha256(tmp_path) != before

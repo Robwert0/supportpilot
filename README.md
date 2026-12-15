@@ -75,6 +75,26 @@ vocabulary, label names, model configuration and temperature). The epoch-limit m
 corrected to 100, matching the script and the reproduced run; the original scores and timing
 are preserved.
 
+**Help-centre retrieval (Milestone 2, Task 9).** Each BANKING77 validation message (1,003, the
+same split as above) is a query against the 107 help-centre articles. A query counts as a hit
+when one of its intent's outline articles is in the top k. One vector per article
+(title + body), `ibm-granite/granite-embedding-small-english-r2` in float32 on CPU, normalized,
+FAISS search, top 10 per query. No tuning was done on these numbers.
+
+| recall@1 | recall@3 | recall@5 | recall@10 | MRR@10 | Time |
+|---|---|---|---|---|---|
+| 0.707 | 0.878 | 0.922 | 0.962 | 0.799 | 22 s (CPU) |
+
+Two runs give identical numbers. The right article is often present but not first (+17 points
+from recall@1 to recall@3), and after 5 each extra article adds about a point or less. MRR@10
+scores a gold article at position 6–10 as 1/6–1/10, so it depends on the search depth. The
+weakest intents compete with a neighbouring article: `atm_support` (recall@1 0.11) mostly retrieves `card-acceptance`; `top_up_by_bank_transfer_charge` (0.18)
+retrieves the general `transfer-fees`; `top_up_reverted` (0.20) splits between `failed-top-up`
+and `pending-top-up`.
+
+Full record, including recall@1 per intent and the hash of the article files:
+`results/retrieval.json`. Script: `scripts/eval_retrieval.py`.
+
 ## Profiling
 
 `scripts/profile_intent_torch.py` records 20 training batches after 5 warm-up batches, including
@@ -116,6 +136,7 @@ uv run --frozen pytest
 uv run --frozen python scripts/train_intent_numpy.py
 uv run --frozen python scripts/train_intent_torch.py
 uv run --frozen python scripts/profile_intent_torch.py
+uv run --frozen python scripts/eval_retrieval.py
 ```
 
 The first training run downloads BANKING77. The NumPy script writes its metrics and confusion

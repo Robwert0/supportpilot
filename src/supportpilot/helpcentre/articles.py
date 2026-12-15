@@ -1,3 +1,4 @@
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -116,3 +117,12 @@ def load_articles(directory: Path) -> list[Article]:
     if not articles:
         raise ValueError(f"no articles in {directory}")
     return sorted(articles, key=lambda article: article.id)
+
+
+def articles_sha256(directory: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted(directory.glob("*.md")):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+
+    return digest.hexdigest()
