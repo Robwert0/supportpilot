@@ -1,9 +1,15 @@
+import textwrap
+from pathlib import Path
+
 import pytest
 import yaml
 
 from supportpilot.helpcentre.articles import (
     ARTICLE_RULES,
+    Article,
     build_article_messages,
+    load_articles,
+    parse_article,
     render_article,
     split_sections,
 )
@@ -25,6 +31,19 @@ Intro text before the first section.
 ## Transfers
 - UK transfers usually arrive within 2 hours.
 """
+
+BODY = (
+    "If a card payment was cancelled or reverted, the money goes back to your account.\n"
+    "\n"
+    "## What to do\n"
+    "\n"
+    "1. Check the payment in Cards → Card payments.\n"
+    "2. If it is still missing, contact us through in-app chat.\n"
+    "\n"
+    "---\n"
+    "\n"
+    "Refunds can take up to 7 days to appear."
+)
 
 SPEC = ArticleSpec(
     id="card-delivery-times",
@@ -119,3 +138,94 @@ def test_render_article_quotes_yaml_special_characters() -> None:
     _, front_matter, _ = render_article(spec, "Body.").split("---\n", 2)
     assert yaml.safe_load(front_matter)["intents"] == ["reverted_card_payment?"]
     assert yaml.safe_load(front_matter)["title"] == spec.title
+
+
+def test_parse_article_round_trips_render_article() -> None:
+    spec = ArticleSpec(
+        id="reverted-card-payments",
+        title="Why was my card payment cancelled or reverted?",
+        intents=["reverted_card_payment?"],
+        sections=["Card payments"],
+    )
+
+    article = parse_article(render_article(spec, BODY))
+    assert article == Article(id=spec.id, title=spec.title, intents=spec.intents, body=BODY)
+
+
+def test_parse_article_missing_key_raises() -> None:
+    text = textwrap.dedent("""\
+    ---
+    id: reverted-card-payments
+    intents:
+    - reverted_card_payment?
+    ---
+
+    Body.
+    """)
+    with pytest.raises(ValueError, match="reverted-card-payments.*title"):
+        parse_article(text)
+
+
+def test_parse_article_empty_body_raises() -> None:
+    text = textwrap.dedent("""\
+    ---
+    id: reverted-card-payments
+    title: Why was my card payment cancelled or reverted?
+    intents:
+    - reverted_card_payment?
+    ---
+
+    # Why was my card payment cancelled or reverted?
+    """)
+    with pytest.raises(ValueError, match="reverted-card-payments.*empty"):
+        parse_article(text)
+
+
+def test_parse_article_heading_not_matching_title_raises() -> None:
+    text = textwrap.dedent("""\
+    ---
+    id: reverted-card-payments
+    title: Why was my card payment cancelled or reverted?
+    intents:
+    - reverted_card_payment?
+    ---
+
+    # Something else
+
+    Body.
+    """)
+    with pytest.raises(ValueError, match="reverted-card-payments.*heading"):
+        parse_article(text)
+
+
+def write_article(directory: Path, file_id: str, article_id: str) -> None:
+    spec = ArticleSpec(
+        id=article_id, title=f"Title {article_id}", intents=["card_arrival"], sections=[]
+    )
+    (directory / f"{file_id}.md").write_text(render_article(spec, "Body."), encoding="utf-8")
+
+
+def test_load_articles_sorted_by_id(tmp_path: Path) -> None:
+    write_article(tmp_path, "card-b", "card-b")
+    write_article(tmp_path, "card-a", "card-a")
+    assert [article.id for article in load_articles(tmp_path)] == ["card-a", "card-b"]
+
+
+def test_load_articles_id_not_matching_file_name_raises(tmp_path: Path) -> None:
+    write_article(tmp_path, "card-a", "card-b")
+    with pytest.raises(ValueError, match="card-a.md.*card-b"):
+        load_articles(tmp_path)
+
+
+def test_load_articles_error_names_the_file(tmp_path: Path) -> None:
+    (tmp_path / "broken.md").write_text(
+        "---\nid: broken\ntitle: T\nintents:\n- card_arrival\n---\n\n# T\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="broken.md.*empty body"):
+        load_articles(tmp_path)
+
+
+def test_load_articles_empty_directory_raises(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="no articles"):
+        load_articles(tmp_path)

@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+from pathlib import Path
+
 import yaml
 
 from supportpilot.helpcentre.outline import ArticleSpec
@@ -26,6 +29,14 @@ Rules:
 Facts sheet:"""
 
 ALWAYS_INCLUDED = ("The bank", "App menus")
+
+
+@dataclass(frozen=True)
+class Article:
+    id: str
+    title: str
+    intents: list[str]
+    body: str
 
 
 def split_sections(facts: str) -> dict[str, str]:
@@ -66,3 +77,42 @@ def render_article(spec: ArticleSpec, body: str) -> str:
         allow_unicode=True,
     )
     return f"---\n{front_matter}---\n\n# {spec.title}\n\n{body.strip()}\n"
+
+
+def parse_article(text: str) -> Article:
+    _, front_matter, article_body = text.split("---\n", 2)
+    article_data = yaml.safe_load(front_matter)
+
+    missing = sorted({"id", "title", "intents"} - article_data.keys())
+    if missing:
+        raise ValueError(f"article {article_data.get('id', '?')} is missing {missing}")
+
+    heading = f"\n# {article_data['title']}\n"
+    if not article_body.startswith(heading):
+        raise ValueError(f"article {article_data['id']}: heading does not match title")
+
+    body = article_body.removeprefix(heading).strip()
+    if not body:
+        raise ValueError(f"article {article_data['id']} has an empty body")
+
+    return Article(
+        id=article_data["id"],
+        title=article_data["title"],
+        intents=article_data["intents"],
+        body=body,
+    )
+
+
+def load_articles(directory: Path) -> list[Article]:
+    articles = []
+    for path in sorted(directory.glob("*.md")):
+        try:
+            article = parse_article(path.read_text(encoding="utf-8"))
+        except ValueError as err:
+            raise ValueError(f"{path}: {err}") from err
+        if article.id != path.stem:
+            raise ValueError(f"{path}: id {article.id!r} does not match the file name")
+        articles.append(article)
+    if not articles:
+        raise ValueError(f"no articles in {directory}")
+    return sorted(articles, key=lambda article: article.id)
